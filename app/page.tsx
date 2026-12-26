@@ -1,0 +1,34 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+
+type Project = { id: string; name: string; kind: string; runtime: string; status: 'Preparando' | 'Aguardando infraestrutura'; updated: string };
+const initial: Project[] = [
+  { id: 'zph-web-01', name: 'Meu primeiro site', kind: 'Site', runtime: 'Node.js', status: 'Aguardando infraestrutura', updated: '—' },
+  { id: 'zph-bot-01', name: 'Meu bot Discord', kind: 'Bot', runtime: 'Python', status: 'Aguardando infraestrutura', updated: '—' },
+];
+const runtimes = ['Node.js', 'Python', 'TypeScript', 'Java', 'PHP', 'Go', 'Rust', 'Ruby', 'C#', 'C/C++', 'Bun', 'Deno', 'Static HTML/CSS/JS'];
+
+export default function Home() {
+  const [tab, setTab] = useState('Visão geral');
+  const [projects, setProjects] = useState<Project[]>(initial);
+  const [showNew, setShowNew] = useState(false);
+  const [name, setName] = useState('');
+  const [runtime, setRuntime] = useState('Node.js');
+  const [kind, setKind] = useState('Site');
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(() => projects.filter(p => `${p.name} ${p.runtime} ${p.kind}`.toLowerCase().includes(query.toLowerCase())), [projects, query]);
+  function createProject(e: React.FormEvent) { e.preventDefault(); if (!name.trim()) return; setProjects(p => [{ id: `zph-${Date.now().toString(36)}`, name: name.trim(), kind, runtime, status: 'Preparando', updated: 'Agora' }, ...p]); setName(''); setShowNew(false); setTab('Projetos'); }
+  const nav = ['Visão geral', 'Projetos', 'Implantações', 'Domínios', 'Armazenamento', 'Uso e recursos', 'Configurações'];
+  return <main className="shell">
+    <aside className="sidebar"><a className="brand" href="#inicio"><span className="brand-mark">Z</span><span>ZYPhor<span className="muted"> Cloud</span></span></a><div className="workspace"><span className="workspace-dot"/> Workspace pessoal <span className="chevron">⌄</span></div><div className="nav-label">PLATAFORMA</div><nav>{nav.map((n,i)=><button key={n} className={`nav-item ${tab===n?'active':''}`} onClick={()=>setTab(n)}><span className="nav-icon">{['◫','▦','↥','⌁','▤','◷','⚙'][i]}</span>{n}{n==='Projetos'&&<span className="nav-count">{projects.length}</span>}</button>)}</nav><div className="sidebar-bottom"><div className="status-line"><span className="status-dot"/> Painel operacional</div><div className="profile"><div className="avatar">Z</div><div><b>Minha conta</b><small>Plano inicial</small></div><span className="chevron">···</span></div></div></aside>
+    <section className="main"><header className="topbar"><div className="crumb">Workspace <span>/</span> <b>{tab}</b></div><div className="top-actions"><span className="region">◉ Região: não configurada</span><button className="icon-btn" aria-label="Notificações">♧</button><div className="avatar small">Z</div></div></header>
+    <div className="content"><div className="welcome-row"><div><div className="eyebrow">ZYPhor CLOUD / CONTROL CENTER</div><h1>{tab==='Visão geral'?'Sua infraestrutura.':tab+'.'}</h1><p className="sub">Gerencie sites, bots, APIs e aplicações em um só lugar.</p></div><button className="primary" onClick={()=>setShowNew(true)}>＋ Novo projeto</button></div>
+    {tab==='Visão geral'&&<><div className="notice"><span className="notice-icon">i</span><div><b>Infraestrutura de execução ainda não conectada</b><p>O painel está preparado para organizar projetos. Iniciar bots e publicar aplicações exige conectar um servidor de execução seguro.</p></div><span className="pill">Configuração pendente</span></div><div className="stats"><article className="stat"><span>PROJETOS</span><strong>{projects.length.toString().padStart(2,'0')}</strong><small>Registrados neste painel</small></article><article className="stat"><span>APPS ONLINE</span><strong>—</strong><small>Aguardando servidor de execução</small></article><article className="stat"><span>CPU / MEMÓRIA</span><strong>—</strong><small>Sem agente conectado</small></article><article className="stat"><span>ARMAZENAMENTO</span><strong>—</strong><small>Sem volume persistente</small></article></div></>}
+    <div className="section-head"><div><h2>{tab==='Visão geral'?'Projetos recentes':tab}</h2><p>{tab==='Projetos'?'Seus sites, bots, APIs e aplicações.': 'Acompanhe e organize seus recursos.'}</p></div>{tab==='Projetos'&&<button className="secondary" onClick={()=>setShowNew(true)}>＋ Criar projeto</button>}</div>
+    {(tab==='Visão geral'||tab==='Projetos')&&<><div className="toolbar"><label className="search">⌕ <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar projetos..."/></label><span className="result-count">{filtered.length} projeto(s)</span></div><div className="project-list">{filtered.map(p=><article className="project" key={p.id}><div className="project-symbol">{p.kind==='Bot'?'⌘':p.kind==='API'?'⌁':'▤'}</div><div className="project-info"><b>{p.name}</b><small>{p.id} <span>·</span> {p.kind} <span>·</span> {p.runtime}</small></div><span className={`project-status ${p.status==='Preparando'?'pending':''}`}><i/> {p.status}</span><button className="more" aria-label={`Opções de ${p.name}`} onClick={()=>setProjects(ps=>ps.filter(x=>x.id!==p.id))}>···</button></article>)}{filtered.length===0&&<div className="empty">Nenhum projeto encontrado.</div>}</div></>}
+    {!['Visão geral','Projetos'].includes(tab)&&<div className="placeholder"><div className="placeholder-icon">◇</div><h3>{tab} será conectado ao servidor</h3><p>Esta área depende da infraestrutura de execução e armazenamento do ZYPhor Cloud. Não exibimos métricas ou ações falsas.</p></div>}
+    <footer>ZYPhor Cloud <span>·</span> Painel em desenvolvimento <span>·</span> Preto, cinza e branco</footer></div></section>
+    {showNew&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowNew(false)}}><form className="modal" onSubmit={createProject}><div className="modal-head"><div><div className="eyebrow">NOVO RECURSO</div><h2>Criar projeto</h2></div><button type="button" className="icon-btn" onClick={()=>setShowNew(false)}>×</button></div><label>Nome do projeto<input autoFocus value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: meu-bot-discord" required maxLength={48}/></label><label>Tipo<select value={kind} onChange={e=>setKind(e.target.value)}><option>Site</option><option>Bot</option><option>API</option><option>Aplicação</option></select></label><label>Linguagem / runtime<select value={runtime} onChange={e=>setRuntime(e.target.value)}>{runtimes.map(r=><option key={r}>{r}</option>)}</select></label><div className="modal-note">Criar o registro não inicia a aplicação. A execução será habilitada quando um servidor compatível estiver conectado.</div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowNew(false)}>Cancelar</button><button className="primary" type="submit">Criar projeto</button></div></form></div>}
+  </main>;
+}
